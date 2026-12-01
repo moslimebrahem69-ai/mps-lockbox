@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useState } from "react";
-import { ArrowLeft, Clock, KeyRound, ShieldAlert, ShieldCheck, Vault } from "lucide-react";
+import { ArrowLeft, Clock, Eye, EyeOff, KeyRound, ShieldAlert, ShieldCheck, Vault } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -51,6 +51,9 @@ function SettingsPage() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirmNext, setConfirmNext] = useState("");
+  const [currentVisible, setCurrentVisible] = useState(false);
+  const [nextVisible, setNextVisible] = useState(false);
+  const [confirmNextVisible, setConfirmNextVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [minutes, setMinutes] = useState(() => readAutoLockMinutes());
@@ -166,34 +169,79 @@ function SettingsPage() {
             </p>
             <div className="space-y-2">
               <Label htmlFor="current-master">Current master password</Label>
-              <Input
-                id="current-master"
-                type="password"
-                value={current}
-                onChange={(e) => setCurrent(e.target.value)}
-                autoComplete="current-password"
-              />
+              <div className="relative">
+                <Input
+                  id="current-master"
+                  type={currentVisible ? "text" : "password"}
+                  value={current}
+                  onChange={(e) => setCurrent(e.target.value)}
+                  autoComplete="current-password"
+                  className="pr-10"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute inset-y-0 right-0 h-auto w-10 text-muted-foreground hover:text-foreground"
+                  aria-label={currentVisible ? "Hide current password" : "Show current password"}
+                  onClick={() => setCurrentVisible((visible) => !visible)}
+                >
+                  {currentVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </Button>
+              </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="new-master">New master password</Label>
-                <Input
-                  id="new-master"
-                  type="password"
-                  value={next}
-                  onChange={(e) => setNext(e.target.value)}
-                  autoComplete="new-password"
-                />
+                <div className="relative">
+                  <Input
+                    id="new-master"
+                    type={nextVisible ? "text" : "password"}
+                    value={next}
+                    onChange={(e) => setNext(e.target.value)}
+                    autoComplete="new-password"
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute inset-y-0 right-0 h-auto w-10 text-muted-foreground hover:text-foreground"
+                    aria-label={nextVisible ? "Hide new password" : "Show new password"}
+                    onClick={() => setNextVisible((visible) => !visible)}
+                  >
+                    {nextVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                  </Button>
+                </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirm-master">Confirm new password</Label>
-                <Input
-                  id="confirm-master"
-                  type="password"
-                  value={confirmNext}
-                  onChange={(e) => setConfirmNext(e.target.value)}
-                  autoComplete="new-password"
-                />
+                <div className="relative">
+                  <Input
+                    id="confirm-master"
+                    type={confirmNextVisible ? "text" : "password"}
+                    value={confirmNext}
+                    onChange={(e) => setConfirmNext(e.target.value)}
+                    autoComplete="new-password"
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute inset-y-0 right-0 h-auto w-10 text-muted-foreground hover:text-foreground"
+                    aria-label={
+                      confirmNextVisible ? "Hide confirmation password" : "Show confirmation password"
+                    }
+                    onClick={() => setConfirmNextVisible((visible) => !visible)}
+                  >
+                    {confirmNextVisible ? (
+                      <EyeOff aria-hidden="true" />
+                    ) : (
+                      <Eye aria-hidden="true" />
+                    )}
+                  </Button>
+                </div>
               </div>
             </div>
             {error ? (

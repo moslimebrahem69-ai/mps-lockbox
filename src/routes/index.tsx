@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,8 @@ function LockScreen() {
   const [email, setEmail] = useState("");
   const [pin, setPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
+  const [pinVisible, setPinVisible] = useState(false);
+  const [confirmPinVisible, setConfirmPinVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -191,25 +193,37 @@ function LockScreen() {
                 <Label htmlFor="master-pin" className="text-xs text-muted-foreground">
                   {setupMode ? "Master password / PIN" : "Master password"}
                 </Label>
-                <Input
-                  id="master-pin"
-                  ref={pinRef}
-                  type="password"
-                  inputMode="text"
-                  autoComplete={setupMode ? "new-password" : "current-password"}
-                  value={pin}
-                  onChange={(e) => {
-                    setPin(e.target.value);
-                    if (error) setError(null);
-                  }}
-                  placeholder="••••••"
-                  aria-invalid={error ? true : undefined}
-                  className={cn(
-                    "bg-background/60 tracking-[0.3em]",
-                    error && "border-destructive focus-visible:ring-destructive",
-                  )}
-                  autoFocus
-                />
+                <div className="relative">
+                  <Input
+                    id="master-pin"
+                    ref={pinRef}
+                    type={pinVisible ? "text" : "password"}
+                    inputMode="text"
+                    autoComplete={setupMode ? "new-password" : "current-password"}
+                    value={pin}
+                    onChange={(e) => {
+                      setPin(e.target.value);
+                      if (error) setError(null);
+                    }}
+                    placeholder="••••••"
+                    aria-invalid={error ? true : undefined}
+                    className={cn(
+                      "bg-background/60 pr-10 tracking-[0.3em]",
+                      error && "border-destructive focus-visible:ring-destructive",
+                    )}
+                    autoFocus
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute inset-y-0 right-0 h-auto w-10 text-muted-foreground hover:text-foreground"
+                    aria-label={pinVisible ? "Hide master password" : "Show master password"}
+                    onClick={() => setPinVisible((visible) => !visible)}
+                  >
+                    {pinVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                  </Button>
+                </div>
               </div>
 
               {setupMode ? (
@@ -217,15 +231,33 @@ function LockScreen() {
                   <Label htmlFor="confirm-pin" className="text-xs text-muted-foreground">
                     Confirm master password
                   </Label>
-                  <Input
-                    id="confirm-pin"
-                    type="password"
-                    autoComplete="new-password"
-                    value={confirmPin}
-                    onChange={(e) => setConfirmPin(e.target.value)}
-                    placeholder="••••••"
-                    className="bg-background/60 tracking-[0.3em]"
-                  />
+                  <div className="relative">
+                    <Input
+                      id="confirm-pin"
+                      type={confirmPinVisible ? "text" : "password"}
+                      autoComplete="new-password"
+                      value={confirmPin}
+                      onChange={(e) => setConfirmPin(e.target.value)}
+                      placeholder="••••••"
+                      className="bg-background/60 pr-10 tracking-[0.3em]"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute inset-y-0 right-0 h-auto w-10 text-muted-foreground hover:text-foreground"
+                      aria-label={
+                        confirmPinVisible ? "Hide confirmation password" : "Show confirmation password"
+                      }
+                      onClick={() => setConfirmPinVisible((visible) => !visible)}
+                    >
+                      {confirmPinVisible ? (
+                        <EyeOff aria-hidden="true" />
+                      ) : (
+                        <Eye aria-hidden="true" />
+                      )}
+                    </Button>
+                  </div>
                 </div>
               ) : null}
 
