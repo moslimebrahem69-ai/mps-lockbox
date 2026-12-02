@@ -34,12 +34,14 @@ function LockScreen() {
   const [confirmPin, setConfirmPin] = useState("");
   const [pinVisible, setPinVisible] = useState(false);
   const [confirmPinVisible, setConfirmPinVisible] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [setupMode, setSetupMode] = useState(false);
   const pinRef = useRef<HTMLInputElement | null>(null);
+  const emailRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -62,7 +64,7 @@ function LockScreen() {
   function fail(message: string) {
     setError(message);
     setShakeKey((key) => key + 1);
-    requestAnimationFrame(() => pinRef.current?.focus());
+    requestAnimationFrame(() => (forgotMode ? emailRef.current : pinRef.current)?.focus());
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -126,6 +128,33 @@ function LockScreen() {
     }
   }
 
+  async function handleForgotSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    const parsedEmail = emailSchema.safeParse(email.trim());
+    if (!parsedEmail.success) {
+      fail("Please enter a valid email address.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(parsedEmail.data, {
+        redirectTo: `${window.location.origin}/reset-password?email=${encodeURIComponent(parsedEmail.data)}`,
+      });
+      if (resetError) {
+        fail("Couldn't send a recovery email. Please try again.");
+        return;
+      }
+      setEmail(parsedEmail.data);
+      navigate({ to: "/reset-password", search: { email: parsedEmail.data } });
+    } catch {
+      fail("Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center overflow-hidden bg-background px-5 py-12">
       <div className="w-full max-w-sm">
@@ -154,7 +183,7 @@ function LockScreen() {
             style={{ animationDelay: "420ms" }}
           >
             <LockKeyhole className="h-3 w-3" aria-hidden="true" />
-            {setupMode ? "Set up your vault" : "Vault locked"}
+            {forgotMode ? "Reset your password" : setupMode ? "Set up your vault" : "Vault locked"}
           </p>
         </div>
 
@@ -165,20 +194,21 @@ function LockScreen() {
           >
             <form
               key={shakeKey}
-              onSubmit={handleSubmit}
+              onSubmit={forgotMode ? handleForgotSubmit : handleSubmit}
               className={cn(
                 "space-y-4 rounded-xl border border-border bg-card/70 p-5 shadow-[0_18px_40px_-32px_oklch(0_0_0/0.95)]",
                 error && shakeKey > 0 && "mps-shake",
               )}
               noValidate
             >
-              {setupMode ? (
+              {setupMode || forgotMode ? (
                 <div className="space-y-2">
                   <Label htmlFor="owner-email" className="text-xs text-muted-foreground">
-                    Owner email
+                    {forgotMode ? "Email address" : "Owner email"}
                   </Label>
                   <Input
                     id="owner-email"
+                    ref={forgotMode ? emailRef : undefined}
                     type="email"
                     autoComplete="username"
                     value={email}
@@ -189,44 +219,46 @@ function LockScreen() {
                 </div>
               ) : null}
 
-              <div className="space-y-2">
-                <Label htmlFor="master-pin" className="text-xs text-muted-foreground">
-                  {setupMode ? "Master password / PIN" : "Master password"}
-                </Label>
-                <div className="relative">
-                  <Input
-                    id="master-pin"
-                    ref={pinRef}
-                    type={pinVisible ? "text" : "password"}
-                    inputMode="text"
-                    autoComplete={setupMode ? "new-password" : "current-password"}
-                    value={pin}
-                    onChange={(e) => {
-                      setPin(e.target.value);
-                      if (error) setError(null);
-                    }}
-                    placeholder="••••••"
-                    aria-invalid={error ? true : undefined}
-                    className={cn(
-                      "bg-background/60 pr-10 tracking-[0.3em]",
-                      error && "border-destructive focus-visible:ring-destructive",
-                    )}
-                    autoFocus
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute inset-y-0 right-0 h-auto w-10 text-muted-foreground hover:text-foreground"
-                    aria-label={pinVisible ? "Hide master password" : "Show master password"}
-                    onClick={() => setPinVisible((visible) => !visible)}
-                  >
-                    {pinVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-                  </Button>
+              {!forgotMode ? (
+                <div className="space-y-2">
+                  <Label htmlFor="master-pin" className="text-xs text-muted-foreground">
+                    {setupMode ? "Master password / PIN" : "Master password"}
+                  </Label>
+                  <div className="relative">
+                    <Input
+                      id="master-pin"
+                      ref={pinRef}
+                      type={pinVisible ? "text" : "password"}
+                      inputMode="text"
+                      autoComplete={setupMode ? "new-password" : "current-password"}
+                      value={pin}
+                      onChange={(e) => {
+                        setPin(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder="••••••"
+                      aria-invalid={error ? true : undefined}
+                      className={cn(
+                        "bg-background/60 pr-10 tracking-[0.3em]",
+                        error && "border-destructive focus-visible:ring-destructive",
+                      )}
+                      autoFocus
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute inset-y-0 right-0 h-auto w-10 text-muted-foreground hover:text-foreground"
+                      aria-label={pinVisible ? "Hide master password" : "Show master password"}
+                      onClick={() => setPinVisible((visible) => !visible)}
+                    >
+                      {pinVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              ) : null}
 
-              {setupMode ? (
+              {setupMode && !forgotMode ? (
                 <div className="space-y-2">
                   <Label htmlFor="confirm-pin" className="text-xs text-muted-foreground">
                     Confirm master password
@@ -246,9 +278,7 @@ function LockScreen() {
                       variant="ghost"
                       size="icon"
                       className="absolute inset-y-0 right-0 h-auto w-10 text-muted-foreground hover:text-foreground"
-                      aria-label={
-                        confirmPinVisible ? "Hide confirmation password" : "Show confirmation password"
-                      }
+                      aria-label={confirmPinVisible ? "Hide confirmation password" : "Show confirmation password"}
                       onClick={() => setConfirmPinVisible((visible) => !visible)}
                     >
                       {confirmPinVisible ? (
@@ -271,8 +301,10 @@ function LockScreen() {
                 {busy || unlocking ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    {unlocking ? "Unlocking" : "Please wait"}
+                    {unlocking ? "Unlocking" : forgotMode ? "Sending code" : "Please wait"}
                   </>
+                ) : forgotMode ? (
+                  "Send recovery code"
                 ) : setupMode ? (
                   "Create vault"
                 ) : (
@@ -280,7 +312,7 @@ function LockScreen() {
                 )}
               </Button>
 
-              {!setupMode && !ownerEmail ? (
+              {!setupMode && !forgotMode && !ownerEmail ? (
                 <div className="space-y-2">
                   <Label htmlFor="unlock-email" className="text-xs text-muted-foreground">
                     Owner email
@@ -297,8 +329,22 @@ function LockScreen() {
                 </div>
               ) : null}
 
-              {!setupMode && ownerEmail ? (
+              {!setupMode && !forgotMode && ownerEmail ? (
                 <p className="text-center text-[11px] text-muted-foreground">{ownerEmail}</p>
+              ) : null}
+
+              {!setupMode && !forgotMode ? (
+                <button
+                  type="button"
+                  className="w-full text-center text-xs text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
+                  onClick={() => {
+                    setError(null);
+                    setEmail(ownerEmail ?? email);
+                    setForgotMode(true);
+                  }}
+                >
+                  Forgot your password?
+                </button>
               ) : null}
 
               <div className="flex items-center justify-center border-t border-border/70 pt-3 text-xs text-muted-foreground">
@@ -307,10 +353,18 @@ function LockScreen() {
                   className="underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
                   onClick={() => {
                     setError(null);
+                    if (forgotMode) {
+                      setForgotMode(false);
+                      return;
+                    }
                     setSetupMode((prev) => !prev);
                   }}
                 >
-                  {setupMode ? "I already have a vault" : "Set up a new vault"}
+                  {forgotMode
+                    ? "Back to unlock"
+                    : setupMode
+                      ? "I already have a vault"
+                      : "Set up a new vault"}
                 </button>
               </div>
             </form>
