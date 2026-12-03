@@ -89,7 +89,7 @@ function ResetPasswordPage() {
       const { error: verifyError } = await supabase.auth.verifyOtp({
         email: parsedEmail.data,
         token: code.trim(),
-        type: "recovery",",
+        type: "recovery",
       });
       if (verifyError) {
         setError("That code is invalid or expired. Request a new one and try again.");
