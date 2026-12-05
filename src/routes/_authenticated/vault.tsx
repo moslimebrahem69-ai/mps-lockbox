@@ -55,6 +55,8 @@ export const Route = createFileRoute("/_authenticated/vault")({
       { name: "description", content: "Private accounts and links inside MPS." },
       { property: "og:title", content: "Vault — MPS" },
       { property: "og:description", content: "Private accounts and links inside MPS." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: VaultPage,

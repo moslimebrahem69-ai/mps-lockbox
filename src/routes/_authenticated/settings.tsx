@@ -35,6 +35,8 @@ export const Route = createFileRoute("/_authenticated/settings")({
       { name: "description", content: "Security settings for the MPS private vault." },
       { property: "og:title", content: "Settings — MPS" },
       { property: "og:description", content: "Security settings for the MPS private vault." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SettingsPage,

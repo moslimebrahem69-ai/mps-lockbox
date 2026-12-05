@@ -20,6 +20,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "MPS private vault. Locked." },
       { property: "og:title", content: "MPS — Moslim Private Store" },
       { property: "og:description", content: "MPS private vault. Locked." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: LockScreen,
