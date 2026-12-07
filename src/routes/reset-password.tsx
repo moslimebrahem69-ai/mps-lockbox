@@ -47,20 +47,26 @@ function ResetPasswordPage() {
     let active = true;
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const recoveryLink = hash.get("type") === "recovery";
+    const clearRecoveryHash = () => {
+      window.history.replaceState(
+        window.history.state,
+        document.title,
+        `${window.location.pathname}${window.location.search}`,
+      );
+    };
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" && session && active) {
         setVerified(true);
-        window.history.replaceState(
-          window.history.state,
-          document.title,
-          `${window.location.pathname}${window.location.search}`,
-        );
+        clearRecoveryHash();
       }
     });
 
     if (recoveryLink) {
       void supabase.auth.getSession().then(({ data: sessionData }) => {
-        if (active && sessionData.session) setVerified(true);
+        if (active && sessionData.session) {
+          setVerified(true);
+          clearRecoveryHash();
+        }
       });
     }
 

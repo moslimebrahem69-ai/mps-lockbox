@@ -336,9 +336,10 @@ function LockScreen() {
               ) : null}
 
               {!setupMode && !forgotMode ? (
-                <button
+                <Button
                   type="button"
-                  className="w-full text-center text-xs text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
+                  variant="ghost"
+                  className="h-auto w-full py-1 text-center text-xs text-muted-foreground"
                   onClick={() => {
                     setError(null);
                     setEmail(ownerEmail ?? email);
@@ -346,13 +347,15 @@ function LockScreen() {
                   }}
                 >
                   Forgot your password?
-                </button>
+                </Button>
               ) : null}
 
               <div className="flex items-center justify-center border-t border-border/70 pt-3 text-xs text-muted-foreground">
-                <button
+                <Button
                   type="button"
-                  className="underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto p-0 text-xs text-muted-foreground"
                   onClick={() => {
                     setError(null);
                     if (forgotMode) {
@@ -367,7 +370,7 @@ function LockScreen() {
                     : setupMode
                       ? "I already have a vault"
                       : "Set up a new vault"}
-                </button>
+                </Button>
               </div>
             </form>
           </div>
