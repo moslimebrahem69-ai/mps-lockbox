@@ -128,7 +128,7 @@ function ResetPasswordPage() {
         setError("Couldn't resend the code. Please try again shortly.");
         return;
       }
-      setNotice("If an account exists for this email, a new code has been sent.");
+      setNotice("If an account exists for this email, new recovery instructions have been sent.");
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -273,8 +273,7 @@ function ResetPasswordPage() {
                 />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                If an account exists for this email, a recovery code has been sent. Check your inbox
-                and spam folder.
+                Check your inbox and spam folder for a recovery code or reset link.
               </p>
             </>
           )}
@@ -311,7 +310,7 @@ function ResetPasswordPage() {
               disabled={busy}
               onClick={() => void resendCode()}
             >
-              Resend code
+              Resend recovery email
             </Button>
           ) : null}
 
